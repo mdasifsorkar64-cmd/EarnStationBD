@@ -67,7 +67,11 @@ export async function onRequestPost({ request, env }) {
   const status = String(form.get("status") || "");
   const signature = String(form.get("signature") || "");
   const currencyName = String(form.get("currencyName") || "");
-  const test = form.get("test") === "1";
+  const testText = String(form.get("test") || "");
+  const timestampText = String(form.get("timestamp") || "");
+  if (!["0", "1"].includes(testText)) return json(400, { error: "পোস্টব্যাকের test flag অবশ্যই 0 অথবা 1 হতে হবে।" });
+  if (!/^\\d{9,12}$/.test(timestampText)) return json(400, { error: "পোস্টব্যাকের timestamp সঠিক নয়।" });
+  const test = testText === "1";
 
   if (!validUuid(userId) || !/^[a-zA-Z0-9._:-]{1,64}$/.test(transactionId)) {
     return json(400, { error: "সদস্য বা transaction ID সঠিক নয়।" });
@@ -86,8 +90,6 @@ export async function onRequestPost({ request, env }) {
   const expected = await hmacHex(secretKey, userId + ":" + transactionId + ":" + amountText);
   if (!safeEqualHex(signature, expected)) return json(403, { error: "পোস্টব্যাক signature যাচাই হয়নি।" });
 
-  const payoutUsdText = String(form.get("payoutUsd") || "0");
-  const payoutUsd = validDecimal(payoutUsdText, 6) ? Number(payoutUsdText) : 0;
   const payload = {
     p_user_id: userId,
     p_transaction_id: transactionId,
@@ -96,7 +98,6 @@ export async function onRequestPost({ request, env }) {
     p_offer_id: String(form.get("offerId") || "").slice(0, 120),
     p_offer_name: String(form.get("offerName") || "").slice(0, 240),
     p_currency_name: "BDT",
-    p_payout_usd: Number.isFinite(payoutUsd) ? payoutUsd : 0,
     p_test: test
   };
 
