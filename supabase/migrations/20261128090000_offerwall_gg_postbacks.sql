@@ -36,7 +36,7 @@ create or replace function public.offerwall_gg_process_postback(
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, private
+set search_path = ''
 as $function$
 declare
   v_event_status text;
@@ -134,6 +134,10 @@ begin
         set processing_status='reversal_without_original_conversion'
       where id=v_event_id;
       return jsonb_build_object('ok',true,'credited',false,'reason','original_conversion_not_found');
+    end if;
+
+    if v_conversion.user_id <> p_user_id then
+      raise exception 'Offerwall.GG reversal user mismatch; manual review required';
     end if;
 
     if round(abs(p_amount),2) <> round(v_conversion.commission_amount,2) then
