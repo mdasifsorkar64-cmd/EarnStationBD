@@ -70,7 +70,7 @@ export async function onRequestPost({ request, env }) {
   const testText = String(form.get("test") || "");
   const timestampText = String(form.get("timestamp") || "");
   if (!["0", "1"].includes(testText)) return json(400, { error: "পোস্টব্যাকের test flag অবশ্যই 0 অথবা 1 হতে হবে।" });
-  if (!/^\\d{9,12}$/.test(timestampText)) return json(400, { error: "পোস্টব্যাকের timestamp সঠিক নয়।" });
+  if (!/^\d{9,12}$/.test(timestampText)) return json(400, { error: "পোস্টব্যাকের timestamp সঠিক নয়।" });
   const test = testText === "1";
 
   if (!validUuid(userId) || !/^[a-zA-Z0-9._:-]{1,64}$/.test(transactionId)) {
