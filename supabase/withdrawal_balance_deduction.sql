@@ -34,6 +34,7 @@ as $$
 declare
   v_user uuid := auth.uid();
   v_balance numeric(12,2);
+  v_minimum numeric(12,2);
   v_legacy_reserved numeric(12,2);
   v_local_now timestamp;
   v_today_count integer;
@@ -41,6 +42,16 @@ declare
 begin
   if v_user is null then raise exception 'Authentication required'; end if;
   if p_amount is null or p_amount<=0 or round(p_amount,2)<>p_amount then raise exception 'Invalid amount'; end if;
+
+  -- Enforce the configured minimum inside the trusted database function,
+  -- not only in browser validation or the Cloudflare request handler.
+  select minimum_withdrawal into v_minimum
+  from public.platform_settings where id=true;
+  v_minimum := coalesce(v_minimum, 100);
+  if p_amount < v_minimum then
+    raise exception 'Minimum withdrawal is ৳%', v_minimum;
+  end if;
+
   if p_method not in ('bkash','nagad') then raise exception 'Unsupported payout method'; end if;
   if p_account_ciphertext is null or length(p_account_ciphertext)<16 then raise exception 'Encrypted payout details required'; end if;
 
