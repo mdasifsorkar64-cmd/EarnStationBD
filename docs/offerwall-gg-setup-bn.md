@@ -28,11 +28,12 @@ Cloudflare Pages → earnstationbd → Settings → Variables and Secrets-এ �
 
 - Member wall URL server-side-এ HMAC-signed হয়; browser থেকে পাঠানো user ID বিশ্বাস করা হয় না।
 - Postback-এর HMAC-SHA256 signature যাচাই না হলে callback reject হবে।
-- `test=1` event কখনো member balance বাড়ায় না।
+- `test` flag অবশ্যই `0` অথবা `1` হতে হবে; `test=1` event কখনো member balance বাড়ায় না।
 - `transactionId + status` unique হওয়ায় একই callback retry হলে duplicate credit হবে না।
 - Credit callback প্রথমে Pending Commission-এ যায়; Admin যাচাই করে approve করার পর বর্তমান commission split অনুযায়ী ledger-এ যোগ হয়।
 - Reversal এলে pending conversion বাতিল হবে; আগে approved হলে member reward-এর সমপরিমাণ debit হবে এবং allocation reversed হবে।
 - BDT ledger দুই decimal-এ হিসাব করে; credit ও reversal একইভাবে round হয়।
+- Provider-এর `payoutUsd` callback signature-এর মধ্যে নেই; তাই এই integration এটিকে যাচাইকৃত আয় হিসেবে সংরক্ষণ বা ব্যবহার করে না। প্রকৃত USD আয় Offerwall.GG-এর conversions API/dashboard থেকে আলাদাভাবে reconcile করতে হবে।
 - Provider callback সফলভাবে সংরক্ষিত না হলে HTTP 2xx পাঠানো হয় না, যাতে Offerwall retry করতে পারে।
 
 ## পরীক্ষা
