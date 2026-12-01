@@ -7,10 +7,11 @@
 1. Publisher account তৈরি করে একটি website placement যোগ করুন।
 2. Website/domain হিসেবে EarnStationBD-এর অনুমোদিত domain যোগ করুন।
 3. Currency name অবশ্যই `BDT` দিন।
-4. Units-per-USD / exchange rate আপনার নির্ধারিত BDT rate অনুযায়ী সেট করুন। এটি না বুঝে অনুমান করে সেট করবেন না: এই rate-ই সদস্যের credited BDT amount নির্ধারণ করবে।
-5. Postback method `POST` নির্বাচন করুন এবং callback URL দিন:
+4. Units-per-USD / exchange rate আপনার নির্ধারিত BDT rate অনুযায়ী সেট করুন। এটি না বুঝে অনুমান করে সেট করবেন না: এই rate-এ তৈরি BDT amount-কে EarnStationBD মোট partner commission হিসেবে নেবে; এরপর Admin-এর বর্তমান member/owner commission split অনুযায়ী ভাগ হবে।
+5. Placement-এ `Require signature` চালু করুন। `Allowed domains`-এ `earnstationbd.pages.dev` এবং ব্যবহার করলে আপনার custom domain যোগ করুন। `Expiring links` আপাতত বন্ধ রাখুন—বর্তমান session endpoint `ts` expiry parameter তৈরি করে না।
+6. Postback method `POST` নির্বাচন করুন এবং callback URL দিন:
    `https://earnstationbd.pages.dev/api/offerwall-postback`
-6. Placement-এর Public Key ও Secret Key সংগ্রহ করুন। Secret Key কখনো frontend, GitHub বা chat-এ দেবেন না।
+7. Placement-এর Public Key ও Secret Key সংগ্রহ করুন। Secret Key কখনো frontend, GitHub বা chat-এ দেবেন না।
 
 ## Cloudflare Pages secrets
 
